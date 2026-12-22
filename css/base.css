@@ -1,1 +1,105 @@
+/* Общие правила для всего сайта */
 
+@font-face { font-family: "Inter"; src: url("../fonts/Inter-Bold.woff2"); }
+@font-face { font-family: "Vakuum Hand"; src: url("../fonts/Vakuum-Hand.woff2"); }
+@font-face { font-family: "Vakuum Clock"; src: url("../fonts/Vakuum-Clock.woff2"); }
+@font-face { font-family: "Vakuum Stitch"; src: url("../fonts/Vakuum-Stitch.woff2"); }
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #14223d url("../images/case/table.png") center top / 420px;
+  overflow-x: hidden;
+}
+
+/* Сцена: весь чемодан, внутри неё места и размеры заданы в процентах
+   1vw это 1% ширины экрана, поэтому текст уменьшается вместе с чемоданом */
+.scene {
+  position: relative;
+  overflow: hidden;
+  max-width: 1720px;
+  margin: 0 auto;
+  aspect-ratio: 3447 / 6911;
+  font-family: "Inter", Arial, sans-serif;
+  font-size: 1vw;
+}
+
+/* Очень широкий экран: чемодан больше не растёт, и текст тоже */
+@media (min-width: 1720px) {
+  .scene { font-size: 17.2px; }
+}
+
+/* Блок: один предмет или группа, проценты считаются от сцены */
+.block {
+  position: absolute;
+  z-index: 4;
+}
+
+/* Деталь внутри блока, проценты считаются от блока */
+.item { position: absolute; }
+.item > img,
+picture img { width: 100%; display: block; }
+
+/* Текст с бумагой внутри букв: сам текст прозрачный, фон виден только в буквах */
+.text {
+  color: transparent;
+  background-size: 300px;
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(1px 2px 1px rgb(10 18 45 / 0.4));
+  white-space: nowrap;
+}
+.text--blue   { background-image: url("../images/paper/paper-blue.png"); }
+.text--yellow { background-image: url("../images/paper/paper-yellow.png"); }
+.text--white  { background-image: url("../images/paper/paper-white.png"); }
+.text--hand   { font-family: "Vakuum Hand", cursive; }
+
+/* Смена цвета: две картинки друг на друге, при наведении видна вторая */
+.change .change__new       { position: absolute; left: 0; top: 0; opacity: 0; }
+.change .change__new       { transition: opacity 0.3s; }
+.change:hover .change__new { opacity: 1; }
+
+/* Курсор-часы двух цветов, 21 25 это середина циферблата
+   Синий для салатовых и белых предметов, зелёный для синих и голубых */
+.cursor-blue       { cursor: url("../images/cursor/watch-blue.svg") 21 25, auto; }
+.cursor-green      { cursor: url("../images/cursor/watch-green.svg") 21 25, auto; }
+.cursor-blue-stop  { cursor: url("../images/cursor/watch-blue-stop.svg") 21 25, auto; }
+.cursor-green-stop { cursor: url("../images/cursor/watch-green-stop.svg") 21 25, auto; }
+
+/* Телефон */
+@media (max-width: 599px) {
+  .scene { aspect-ratio: 2033 / 11491; }
+}
+
+
+/* ----- Анимация ----- */
+
+/* При загрузке предметы падают в чемодан, у каждого своя задержка */
+.block    { animation: fall 0.7s ease-out backwards; }
+.mug      { animation-delay: 0.15s; }
+.tools    { animation-delay: 0.3s; }
+.clock    { animation-delay: 0.45s; }
+
+@keyframes fall {
+  from { opacity: 0; transform: translateY(-60px) rotate(-5deg); }
+}
+
+/* ОСТАНОВКА ВРЕМЕНИ
+   Читается так: если внутри сцены навели на часы, останови всё, что в ней есть */
+.scene:has(.clock:hover) *,
+.scene:has(.stopwatch:hover) *,
+.scene:has(.calc__key--pause:hover) * { animation-play-state: paused; }
+
+/* ОЧКИ: если навели на очки, салатовый становится голубым
+   green это картинки, где есть только салатовый: им сдвигаем оттенок
+   blue это готовая голубая картинка поверх обычной, сначала она прозрачная */
+.green { transition: filter 0.3s; }
+.blue  { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity 0.3s; }
+
+.scene:has(.glasses:hover) .green { filter: hue-rotate(150deg) saturate(0.7); }
+.scene:has(.glasses:hover) .blue  { opacity: 1; }
+.scene:has(.glasses:hover) .text--yellow { background-image: url("../images/paper/paper-light.png"); }
